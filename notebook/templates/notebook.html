@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Python Notebook</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: #f5f5f5;
+            color: #333;
+        }
+
+        .header {
+            background: #2c3e50;
+            color: white;
+            padding: 1rem 2rem;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .header h1 {
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+
+        .toolbar {
+            background: white;
+            padding: 0.75rem 2rem;
+            border-bottom: 1px solid #e0e0e0;
+            display: flex;
+            gap: 0.5rem;
+            align-items: center;
+        }
+
+        .btn {
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: background 0.2s;
+        }
+
+        .btn-primary {
+            background: #3498db;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #2980b9;
+        }
+
+        .btn-secondary {
+            background: #95a5a6;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #7f8c8d;
+        }
+
+        .btn-success {
+            background: #27ae60;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #229954;
+        }
+
+        .btn-danger {
+            background: #e74c3c;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #c0392b;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 2rem;
+        }
+
+        .cell {
+            background: white;
+            margin-bottom: 1rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .cell-header {
+            background: #ecf0f1;
+            padding: 0.5rem 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #bdc3c7;
+        }
+
+        .cell-header-title {
+            font-size: 0.85rem;
+            color: #7f8c8d;
+            font-weight: 500;
+        }
+
+        .cell-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .cell-actions button {
+            padding: 0.25rem 0.75rem;
+            font-size: 0.85rem;
+        }
+
+        .cell-input {
+            position: relative;
+        }
+
+        .cell-code {
+            width: 100%;
+            border: none;
+            padding: 1rem;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 0.95rem;
+            resize: vertical;
+            min-height: 100px;
+            background: #fafafa;
+            color: #2c3e50;
+        }
+
+        .cell-code:focus {
+            outline: none;
+            background: #fff;
+        }
+
+        .cell-output {
+            border-top: 1px solid #ecf0f1;
+            padding: 1rem;
+            background: #f9f9f9;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 0.9rem;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+
+        .cell-output.hidden {
+            display: none;
+        }
+
+        .cell-output-label {
+            font-size: 0.8rem;
+            color: #7f8c8d;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+        }
+
+        .output-content {
+            color: #2c3e50;
+        }
+
+        .error-content {
+            color: #e74c3c;
+        }
+
+        .add-cell-btn {
+            display: block;
+            width: 100%;
+            padding: 0.75rem;
+            margin-top: 1rem;
+            background: white;
+            border: 2px dashed #bdc3c7;
+            border-radius: 8px;
+            cursor: pointer;
+            color: #7f8c8d;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+        }
+
+        .add-cell-btn:hover {
+            border-color: #3498db;
+            color: #3498db;
+        }
+
+        .loading {
+            opacity: 0.6;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🐍 Python Notebook Environment</h1>
+    </div>
+
+    <div class="toolbar">
+        <button class="btn btn-success" onclick="executeAll()">▶ Run All</button>
+        <button class="btn btn-secondary" onclick="clearAllOutputs()">Clear Outputs</button>
+        <button class="btn btn-danger" onclick="resetNotebook()">Reset Namespace</button>
+        <button class="btn btn-primary" onclick="addNewCell()">+ Add Cell</button>
+    </div>
+
+    <div class="container" id="notebook-container">
+        <!-- Cells will be dynamically added here -->
+    </div>
+
+    <script>
+        const NOTEBOOK_ID = 'default';
+        let notebookData = null;
+
+        // Load notebook on page load
+        async function loadNotebook() {
+            try {
+                const response = await fetch(`/api/notebook/${NOTEBOOK_ID}`);
+                notebookData = await response.json();
+                renderNotebook();
+            } catch (error) {
+                console.error('Error loading notebook:', error);
+            }
+        }
+
+        // Render the notebook
+        function renderNotebook() {
+            const container = document.getElementById('notebook-container');
+            container.innerHTML = '';
+
+            notebookData.cells.forEach(cell => {
+                container.appendChild(createCellElement(cell));
+            });
+
+            // Add "Add Cell" button at the end
+            const addBtn = document.createElement('button');
+            addBtn.className = 'add-cell-btn';
+            addBtn.textContent = '+ Add Cell';
+            addBtn.onclick = addNewCell;
+            container.appendChild(addBtn);
+        }
+
+        // Create a cell element
+        function createCellElement(cell) {
+            const cellDiv = document.createElement('div');
+            cellDiv.className = 'cell';
+            cellDiv.id = `cell-${cell.cell_id}`;
+
+            cellDiv.innerHTML = `
+                <div class="cell-header">
+                    <span class="cell-header-title">Cell ${cell.cell_id.substring(0, 8)}</span>
+                    <div class="cell-actions">
+                        <button class="btn btn-success" onclick="executeCell('${cell.cell_id}')">▶ Run</button>
+                        <button class="btn btn-danger" onclick="deleteCell('${cell.cell_id}')">Delete</button>
+                    </div>
+                </div>
+                <div class="cell-input">
+                    <textarea class="cell-code" id="code-${cell.cell_id}" 
+                              oninput="updateCellCode('${cell.cell_id}')">${cell.code || ''}</textarea>
+                </div>
+                <div class="cell-output ${cell.executed ? '' : 'hidden'}" id="output-${cell.cell_id}">
+                    ${cell.output ? `
+                        <div class="cell-output-label">Output:</div>
+                        <div class="output-content">${escapeHtml(cell.output)}</div>
+                    ` : ''}
+                    ${cell.error ? `
+                        <div class="cell-output-label">Error:</div>
+                        <div class="error-content">${escapeHtml(cell.error)}</div>
+                    ` : ''}
+                </div>
+            `;
+
+            return cellDiv;
+        }
+
+        // Execute a cell
+        async function executeCell(cellId) {
+            const cellElement = document.getElementById(`cell-${cellId}`);
+            cellElement.classList.add('loading');
+
+            try {
+                const response = await fetch(`/api/notebook/${NOTEBOOK_ID}/execute/${cellId}`, {
+                    method: 'POST'
+                });
+                const result = await response.json();
+
+                // Update output
+                const outputDiv = document.getElementById(`output-${cellId}`);
+                outputDiv.classList.remove('hidden');
+                
+                let outputHtml = '';
+                if (result.output) {
+                    outputHtml += `
+                        <div class="cell-output-label">Output:</div>
+                        <div class="output-content">${escapeHtml(result.output)}</div>
+                    `;
+                }
+                if (result.error) {
+                    outputHtml += `
+                        <div class="cell-output-label">Error:</div>
+                        <div class="error-content">${escapeHtml(result.error)}</div>
+                    `;
+                }
+                
+                outputDiv.innerHTML = outputHtml || '<div class="cell-output-label">No output</div>';
+            } catch (error) {
+                console.error('Error executing cell:', error);
+            } finally {
+                cellElement.classList.remove('loading');
+            }
+        }
+
+        // Execute all cells
+        async function executeAll() {
+            for (const cell of notebookData.cells) {
+                await executeCell(cell.cell_id);
+            }
+        }
+
+        // Update cell code
+        async function updateCellCode(cellId) {
+            const code = document.getElementById(`code-${cellId}`).value;
+
+            try {
+                await fetch(`/api/notebook/${NOTEBOOK_ID}/cell/${cellId}`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ code })
+                });
+            } catch (error) {
+                console.error('Error updating cell:', error);
+            }
+        }
+
+        // Add a new cell
+        async function addNewCell() {
+            try {
+                const response = await fetch(`/api/notebook/${NOTEBOOK_ID}/cell`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ code: '# New cell\n' })
+                });
+                const cell = await response.json();
+                
+                // Reload notebook
+                await loadNotebook();
+            } catch (error) {
+                console.error('Error adding cell:', error);
+            }
+        }
+
+        // Delete a cell
+        async function deleteCell(cellId) {
+            if (!confirm('Are you sure you want to delete this cell?')) {
+                return;
+            }
+
+            try {
+                await fetch(`/api/notebook/${NOTEBOOK_ID}/cell/${cellId}`, {
+                    method: 'DELETE'
+                });
+                
+                // Reload notebook
+                await loadNotebook();
+            } catch (error) {
+                console.error('Error deleting cell:', error);
+            }
+        }
+
+        // Clear all outputs
+        async function clearAllOutputs() {
+            try {
+                await fetch(`/api/notebook/${NOTEBOOK_ID}/clear`, {
+                    method: 'POST'
+                });
+                
+                // Hide all outputs
+                document.querySelectorAll('.cell-output').forEach(output => {
+                    output.classList.add('hidden');
+                });
+            } catch (error) {
+                console.error('Error clearing outputs:', error);
+            }
+        }
+
+        // Reset notebook
+        async function resetNotebook() {
+            if (!confirm('This will reset the namespace and clear all outputs. Continue?')) {
+                return;
+            }
+
+            try {
+                await fetch(`/api/notebook/${NOTEBOOK_ID}/reset`, {
+                    method: 'POST'
+                });
+                
+                // Clear all outputs
+                document.querySelectorAll('.cell-output').forEach(output => {
+                    output.classList.add('hidden');
+                });
+                
+                alert('Namespace reset successfully!');
+            } catch (error) {
+                console.error('Error resetting notebook:', error);
+            }
+        }
+
+        // Escape HTML
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // Initialize
+        loadNotebook();
+    </script>
+</body>
+</html>

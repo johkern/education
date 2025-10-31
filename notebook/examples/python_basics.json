@@ -1,0 +1,54 @@
+{
+  "name": "Python Basics Tutorial",
+  "cells": [
+    {
+      "cell_id": "intro-1",
+      "code": "# Welcome to Python Notebook!\n# This is an interactive Python environment where you can write and execute code.\n\nprint('Hello from Python Notebook!')\nprint('You can execute this cell by clicking the Run button.')",
+      "output": "",
+      "error": "",
+      "executed": false
+    },
+    {
+      "cell_id": "variables-1",
+      "code": "# Variables and Data Types\nname = 'Python Learner'\nage = 25\nheight = 5.9\nis_learning = True\n\nprint(f'Name: {name}')\nprint(f'Age: {age}')\nprint(f'Height: {height}')\nprint(f'Learning Python: {is_learning}')",
+      "output": "",
+      "error": "",
+      "executed": false
+    },
+    {
+      "cell_id": "math-1",
+      "code": "# Mathematical Operations\na = 10\nb = 3\n\nprint(f'Addition: {a} + {b} = {a + b}')\nprint(f'Subtraction: {a} - {b} = {a - b}')\nprint(f'Multiplication: {a} * {b} = {a * b}')\nprint(f'Division: {a} / {b} = {a / b}')\nprint(f'Integer Division: {a} // {b} = {a // b}')\nprint(f'Modulus: {a} % {b} = {a % b}')\nprint(f'Power: {a} ** {b} = {a ** b}')",
+      "output": "",
+      "error": "",
+      "executed": false
+    },
+    {
+      "cell_id": "lists-1",
+      "code": "# Working with Lists\nfruits = ['apple', 'banana', 'cherry', 'date']\n\nprint('Original list:', fruits)\nprint('First fruit:', fruits[0])\nprint('Last fruit:', fruits[-1])\n\nfruits.append('elderberry')\nprint('After append:', fruits)\n\nprint('\\nIterating through fruits:')\nfor fruit in fruits:\n    print(f'  - {fruit}')",
+      "output": "",
+      "error": "",
+      "executed": false
+    },
+    {
+      "cell_id": "functions-1",
+      "code": "# Defining and Using Functions\ndef greet(name):\n    return f'Hello, {name}!'\n\ndef add_numbers(x, y):\n    return x + y\n\ndef factorial(n):\n    if n == 0 or n == 1:\n        return 1\n    return n * factorial(n - 1)\n\nprint(greet('World'))\nprint(f'5 + 7 = {add_numbers(5, 7)}')\nprint(f'Factorial of 5 = {factorial(5)}')",
+      "output": "",
+      "error": "",
+      "executed": false
+    },
+    {
+      "cell_id": "loops-1",
+      "code": "# Loops in Python\n\n# For loop\nprint('For loop (range):')\nfor i in range(5):\n    print(f'  {i}')\n\n# While loop\nprint('\\nWhile loop:')\ncount = 0\nwhile count < 5:\n    print(f'  Count: {count}')\n    count += 1\n\n# List comprehension\nprint('\\nList comprehension:')\nsquares = [x**2 for x in range(10)]\nprint(f'Squares: {squares}')",
+      "output": "",
+      "error": "",
+      "executed": false
+    },
+    {
+      "cell_id": "dictionaries-1",
+      "code": "# Working with Dictionaries\nstudent = {\n    'name': 'Alice',\n    'age': 20,\n    'courses': ['Math', 'Science', 'History'],\n    'gpa': 3.8\n}\n\nprint('Student information:')\nfor key, value in student.items():\n    print(f'  {key}: {value}')\n\n# Adding new key\nstudent['email'] = 'alice@example.com'\nprint(f\"\\nAdded email: {student['email']}\")",
+      "output": "",
+      "error": "",
+      "executed": false
+    }
+  ]
+}
