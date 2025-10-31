@@ -10,7 +10,7 @@ def test_cell_creation():
     cell = Cell("test-1", "print('test')")
     assert cell.cell_id == "test-1"
     assert cell.code == "print('test')"
-    assert cell.executed == False
+    assert not cell.executed
     print("✓ Cell creation test passed")
 
 
@@ -37,7 +37,7 @@ def test_execute_cell():
     nb.add_cell("cell-1", "print('Hello')")
     result = nb.execute_cell("cell-1")
     
-    assert result['success'] == True
+    assert result['success']
     assert 'Hello' in result['output']
     print("✓ Execute cell test passed")
 
@@ -51,7 +51,7 @@ def test_execute_with_state():
     nb.execute_cell("cell-1")
     result = nb.execute_cell("cell-2")
     
-    assert result['success'] == True
+    assert result['success']
     assert '15' in result['output']
     print("✓ State persistence test passed")
 
@@ -62,7 +62,7 @@ def test_error_handling():
     nb.add_cell("cell-1", "print(undefined_variable)")
     result = nb.execute_cell("cell-1")
     
-    assert result['success'] == False
+    assert not result['success']
     assert 'NameError' in result['error']
     print("✓ Error handling test passed")
 
@@ -105,7 +105,7 @@ def test_clear_outputs():
     nb.clear_outputs()
     
     assert nb.cells[0].output == ""
-    assert nb.cells[0].executed == False
+    assert not nb.cells[0].executed
     print("✓ Clear outputs test passed")
 
 
@@ -117,14 +117,14 @@ def test_reset_namespace():
     
     nb.execute_cell("cell-1")
     result1 = nb.execute_cell("cell-2")
-    assert result1['success'] == True
+    assert result1['success']
     
     # Reset namespace
     nb.reset_namespace()
     
     # Now x should be undefined
     result2 = nb.execute_cell("cell-2")
-    assert result2['success'] == False
+    assert not result2['success']
     print("✓ Reset namespace test passed")
 
 

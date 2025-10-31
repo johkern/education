@@ -32,6 +32,11 @@ python app.py
 
 The server will start on `http://localhost:5000`
 
+**For development with debug mode enabled:**
+```bash
+FLASK_DEBUG=true python app.py
+```
+
 ### Using the Notebook
 
 1. **Write Code**: Type Python code in any cell
